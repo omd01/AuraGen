@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrandFlow AI 2025 - Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Custom aesthetic overrides for "Radical Minimalism" */
+        body { font-family: 'Inter', sans-serif; background-color: #FAFAFA; color: #18181B; }
+        .font-heading { font-family: 'Space Grotesk', sans-serif; }
+        
+        /* Smooth transitions */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Simulation of the "Glass" UI */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #E4E4E7; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4D4D8; }
+
+        .typing-dot { animation: typing 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden selection:bg-indigo-100 selection:text-indigo-900">
+
+    <aside class="w-64 bg-white border-r border-zinc-200 flex flex-col justify-between hidden md:flex">
+        <div class="p-6">
+            <div class="flex items-center gap-2 mb-8">
+                <div class="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white font-heading font-bold">B</div>
+                <span class="font-heading font-bold text-lg tracking-tight">BrandFlow AI</span>
+            </div>
+
+            <nav class="space-y-1">
+                <button onclick="switchView('genome')" class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-black rounded-md transition-colors group">
+                    <i data-lucide="dna" class="w-4 h-4 text-zinc-400 group-hover:text-black"></i>
+                    Brand Genome
+                </button>
+                <button onclick="switchView('copilot')" class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-black bg-zinc-100 rounded-md transition-colors">
+                    <i data-lucide="bot" class="w-4 h-4 text-black"></i>
+                    Copilot Chat
+                </button>
+                <button class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-black rounded-md transition-colors group">
+                    <i data-lucide="grid" class="w-4 h-4 text-zinc-400 group-hover:text-black"></i>
+                    Assets Library
+                </button>
+            </nav>
+        </div>
+
+        <div class="p-6 border-t border-zinc-100">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-xs font-bold">PL</div>
+                <div class="text-xs">
+                    <p class="font-medium">PrimeLink Tech</p>
+                    <p class="text-zinc-400">Free Plan</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col relative bg-[#FAFAFA]">
+        
+        <header class="h-16 border-b border-zinc-200 bg-white/80 backdrop-blur flex items-center justify-between px-6 sticky top-0 z-10">
+            <h2 id="page-title" class="font-heading font-bold text-zinc-800">Copilot</h2>
+            <div class="flex items-center gap-3">
+                <span class="text-xs font-medium px-2 py-1 bg-green-50 text-green-700 rounded border border-green-200 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                    Gemini 2.5 (Nano) Active
+                </span>
+            </div>
+        </header>
+
+        <div id="view-genome" class="hidden p-8 max-w-3xl mx-auto w-full fade-in">
+            <div class="glass-panel p-8 rounded-2xl shadow-sm">
+                <h1 class="text-2xl font-heading font-bold mb-2">Configure Brand Genome</h1>
+                <p class="text-zinc-500 mb-6 text-sm">This creates the persistent vector embeddings for your brand voice.</p>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Brand Name</label>
+                        <input type="text" value="PrimeLink Exim" class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-black focus:border-transparent outline-none">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-700 mb-1">Primary Color (Hex)</label>
+                            <div class="flex items-center gap-2 bg-zinc-50 border border-zinc-200 rounded-lg px-2 py-1">
+                                <div class="w-6 h-6 rounded bg-[#D21F3C] shadow-sm"></div>
+                                <input type="text" value="#D21F3C" class="bg-transparent w-full text-sm outline-none font-mono text-zinc-600">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-700 mb-1">Typography</label>
+                            <select class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-4 py-2 text-sm outline-none">
+                                <option>Inter (Modern Sans)</option>
+                                <option>Merriweather (Serif)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-700 mb-1">Brand Voice Description</label>
+                        <textarea class="w-full bg-zinc-50 border border-zinc-200 rounded-lg px-4 py-2 text-sm h-24 outline-none resize-none" placeholder="E.g., Professional, Witty, Minimalist...">Professional, transparent, and energetic. We sell premium organic powders. Focus on health and vitality.</textarea>
+                    </div>
+
+                    <button onclick="switchView('copilot')" class="w-full bg-black text-white py-2.5 rounded-lg text-sm font-medium hover:bg-zinc-800 transition-all">
+                        Save Genome & Start Copilot
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-copilot" class="flex-1 flex flex-col h-full relative">
+            
+            <div id="chat-container" class="flex-1 overflow-y-auto p-6 space-y-6 pb-32">
+                
+                <div class="flex gap-4">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div class="space-y-2 max-w-2xl">
+                        <div class="text-sm font-medium text-zinc-900">BrandFlow Agent</div>
+                        <div class="p-4 bg-white border border-zinc-200 rounded-2xl rounded-tl-none text-sm text-zinc-600 shadow-sm">
+                            I've loaded the <strong>PrimeLink Exim</strong> Brand Genome. I know your colors (#D21F3C) and your professional tone. What content shall we build today?
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA] to-transparent">
+                <div class="max-w-3xl mx-auto bg-white p-2 rounded-xl border border-zinc-200 shadow-lg flex items-end gap-2 focus-within:ring-2 focus-within:ring-zinc-200 transition-all">
+                    <button class="p-2 hover:bg-zinc-100 rounded-lg text-zinc-400 transition-colors">
+                        <i data-lucide="paperclip" class="w-5 h-5"></i>
+                    </button>
+                    <textarea id="user-input" class="w-full max-h-32 bg-transparent border-none focus:ring-0 text-sm p-2 resize-none outline-none" rows="1" placeholder="Ask to generate a post (e.g. 'Create a LinkedIn post about Beetroot Powder energy')..." onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"></textarea>
+                    <button onclick="sendMessage()" class="p-2 bg-black text-white rounded-lg hover:bg-zinc-800 transition-colors">
+                        <i data-lucide="arrow-up" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <p class="text-center text-[10px] text-zinc-400 mt-2">Powered by Gemini 2.5 Flash (Nano Banana) & Gemini 2.0 Reasoning</p>
+            </div>
+        </div>
+
+        <div id="view-postbox" class="hidden flex-1 flex h-full">
+            <div class="w-1/3 border-r border-zinc-200 bg-white flex flex-col">
+                <div class="p-4 border-b border-zinc-100">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Refinement Chat</h3>
+                </div>
+                <div class="flex-1 p-4 overflow-y-auto">
+                    <div class="text-sm text-zinc-500 italic mb-4">"Create a LinkedIn post regarding Beetroot powder for remote workers..."</div>
+                    
+                    <div class="bg-zinc-50 p-3 rounded-lg text-sm mb-3">
+                        <span class="font-medium text-black">AI:</span> I've generated 3 variations focusing on "The 3PM Slump."
+                    </div>
+                </div>
+                <div class="p-4 border-t border-zinc-100">
+                    <input type="text" placeholder="Tweak result (e.g., 'Make logo bigger')..." class="w-full bg-zinc-50 border border-zinc-200 rounded-md px-3 py-2 text-xs outline-none">
+                </div>
+            </div>
+
+            <div class="flex-1 bg-zinc-50/50 p-8 overflow-y-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="font-heading font-bold text-xl">Generated Assets</h2>
+                    <button onclick="location.reload()" class="text-xs text-zinc-500 hover:text-black underline">Clear All</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="results-grid">
+                    </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // State Handling
+        const views = ['genome', 'copilot', 'postbox'];
+        
+        function switchView(viewName) {
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            
+            // Header update
+            const titleMap = {
+                'genome': 'Setup',
+                'copilot': 'Copilot',
+                'postbox': 'Post Box'
+            };
+            document.getElementById('page-title').innerText = titleMap[viewName];
+        }
+
+        // User Context Simulation
+        const businessName = "PrimeLink Exim";
+        
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const container = document.getElementById('chat-container');
+            
+            // 1. Render User Message
+            const userMsg = `
+                <div class="flex gap-4 justify-end fade-in">
+                    <div class="p-3 bg-zinc-100 text-zinc-800 rounded-2xl rounded-tr-none text-sm max-w-lg">
+                        ${text}
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-zinc-200 flex items-center justify-center text-xs font-bold">You</div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', userMsg);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            // 2. Simulate AI Thinking (Agentic Workflow)
+            const loadingId = 'loading-' + Date.now();
+            const loadingMsg = `
+                <div id="${loadingId}" class="flex gap-4 fade-in mt-4">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shrink-0">
+                        <i data-lucide="loader" class="w-4 h-4 animate-spin"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-medium text-zinc-400 flex items-center gap-2">
+                            <span id="agent-status">Checking Trends...</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', loadingMsg);
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+
+            // Simulate Steps
+            await wait(1500);
+            document.getElementById('agent-status').innerText = "Drafting Copy (Gemini 2.0)...";
+            await wait(1500);
+            document.getElementById('agent-status').innerText = "Rendering Images (Gemini 2.5 Nano)...";
+            await wait(1500);
+
+            // 3. Remove Loading and Show "Done" Message
+            document.getElementById(loadingId).remove();
+            
+            const aiResponse = `
+                <div class="flex gap-4 fade-in">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div class="space-y-3 max-w-2xl">
+                        <div class="p-4 bg-white border border-zinc-200 rounded-2xl rounded-tl-none text-sm text-zinc-600 shadow-sm">
+                            <p class="mb-3">I've analyzed LinkedIn trends. "Energy management for remote work" is trending up 15% this week.</p>
+                            <p class="mb-4">I have generated 3 distinct creatives combining your <strong>Beetroot Powder</strong> product with this trend.</p>
+                            <button onclick="renderResultsAndSwitch()" class="bg-black text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-zinc-800 transition-colors flex items-center gap-2">
+                                <i data-lucide="images" class="w-4 h-4"></i> View Generated Assets
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', aiResponse);
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        // Simulating "Nano Banana" Generation
+        function renderResultsAndSwitch() {
+            switchView('postbox');
+            const grid = document.getElementById('results-grid');
+            
+            // Mock Data for "Generated" Content
+            const results = [
+                {
+                    title: "The 3PM Slump Solver",
+                    copy: "Stop reaching for coffee at 3PM. Natural nitrates in beetroot give you steady focus without the crash. 🚀 #RemoteWork #Health",
+                    imgColor: "FCE7F3", // Pinkish
+                    textOverlay: "BEAT THE\\nSLUMP"
+                },
+                {
+                    title: "Data & Diet",
+                    copy: "Your code needs logic, your brain needs fuel. PrimeLink Beetroot Powder: The developer's secret weapon.",
+                    imgColor: "E0E7FF", // Indigoish
+                    textOverlay: "FUEL FOR\\nCODE"
+                },
+                {
+                    title: "Minimalist Energy",
+                    copy: "Pure. Organic. Powerful. Just one scoop transforms your water into a vitality engine.",
+                    imgColor: "DCFCE7", // Greenish
+                    textOverlay: "PURE\\nPOWER"
+                }
+            ];
+
+            let html = '';
+            results.forEach((res, i) => {
+                // We use placehold.co to simulate the "Text Rendering" capability of Gemini 2.5
+                html += `
+                <div class="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden group hover:shadow-md transition-all fade-in" style="animation-delay: ${i * 100}ms">
+                    <div class="aspect-[4/5] w-full bg-zinc-100 relative flex items-center justify-center overflow-hidden">
+                        <div class="absolute inset-0 bg-[#${res.imgColor}] opacity-20"></div>
+                        <img src="https://placehold.co/600x750/${res.imgColor}/333?text=${encodeURIComponent(res.textOverlay)}&font=roboto" class="w-full h-full object-cover mix-blend-multiply opacity-90">
+                        
+                        <div class="absolute bottom-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-[10px] font-bold text-black shadow-sm">
+                            PrimeLink Exim
+                        </div>
+                    </div>
+                    
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-bold text-sm text-zinc-900">${res.title}</h4>
+                            <span class="text-[10px] px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded border border-blue-100">LinkedIn</span>
+                        </div>
+                        <p class="text-xs text-zinc-500 leading-relaxed mb-4">${res.copy}</p>
+                        
+                        <div class="flex gap-2 border-t border-zinc-100 pt-3">
+                            <button class="flex-1 py-1.5 text-xs font-medium text-white bg-black rounded hover:bg-zinc-800">Post Now</button>
+                            <button class="px-2 py-1.5 text-xs font-medium text-zinc-600 bg-zinc-100 rounded hover:bg-zinc-200">Edit</button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        // Initial View
+        switchView('copilot');
+    </script>
+</body>
+</html>

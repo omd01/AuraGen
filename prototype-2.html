@@ -1,0 +1,477 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+Sparkles,
+Send,
+LayoutGrid,
+Settings,
+Zap,
+Image as ImageIcon,
+Linkedin,
+Twitter,
+Instagram,
+CheckCircle2,
+Loader2,
+TrendingUp,
+Palette,
+Type
+} from 'lucide-react';
+
+// --- Mock Data & Simulation Utilities ---
+
+// Simulates the "Nano Banana" (Gemini 2.5) image generation results
+const MOCK_GENERATIONS = [
+{
+id: 1,
+topic: "Remote Work Stamina",
+img: "https://images.unsplash.com/photo-1593642632823-8f78536788c6?auto=format&fit=crop&w=800&q=80",
+linkedin: {
+text: "🚀 The 3PM Slump is a myth... if you have the right fuel. Remote work demands a different kind of stamina. It's
+not about working longer, it's about fueling smarter. #RemoteWork #Productivity #Health",
+format: "Portrait (4:5)"
+},
+twitter: {
+text: "Stop crashing at 3PM. 📉\n\nYour brain runs on glucose, but sustained focus runs on nitrates. \n\nBeetroot powder
+is the cheat code for deep work. ⚡️\n\n#Focus #WfhLife",
+format: "Landscape (16:9)"
+},
+instagram: {
+text: "POV: It's 3PM and you still have energy. ⚡️✨ Link in bio for the stamina secret. #BeetrootPower #CleanEnergy",
+format: "Square (1:1)"
+}
+},
+{
+id: 2,
+topic: "Natural Focus",
+img: "https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&w=800&q=80",
+linkedin: {
+text: "In a world of artificial intelligence, biological intelligence is your edge. Protect your cognitive function with
+organic, nitrate-rich supplementation. The ROI on your health is infinite.",
+format: "Portrait (4:5)"
+},
+twitter: {
+text: "AI can write code. AI can't feel energy. \n\nMaximize your biological hardware. \n\nDrink pink. Think sharp. 🧠",
+format: "Landscape (16:9)"
+},
+instagram: {
+text: "Brain food just got an upgrade. 🚀 No jitters, just flow. 🌊 #FlowState #Biohacking",
+format: "Square (1:1)"
+}
+},
+{
+id: 3,
+topic: "Weekend Recovery",
+img: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=80",
+linkedin: {
+text: "Recovery is part of performance. High-growth leaders know that Monday starts on Sunday. Restore your nitric oxide
+levels naturally before the week begins.",
+format: "Portrait (4:5)"
+},
+twitter: {
+text: "Sunday Reset Protocol:\n1. Hydrate\n2. Plan\n3. Beetroot Load\n\nWin Monday before it starts. 🏆",
+format: "Landscape (16:9)"
+},
+instagram: {
+text: "Sunday recharge mode activated. 🔋 Ready to crush the week? #SundayReset #Goals",
+format: "Square (1:1)"
+}
+}
+];
+
+const STEP_DELAY = 800; // ms to simulate AI "thinking"
+
+// --- Components ---
+
+const Logo = () => (
+<div className="flex items-center gap-2 font-bold text-xl tracking-tighter">
+    <div
+        className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white">
+        <Sparkles size={18} fill="white" />
+    </div>
+    <span>BrandFlow<span className="text-indigo-600">.ai</span></span>
+</div>
+);
+
+const Button = ({ children, variant = 'primary', onClick, className = '', disabled = false, icon: Icon }) => {
+const baseClass = "px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 justify-center";
+const variants = {
+primary: "bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200",
+secondary: "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300",
+ghost: "text-slate-500 hover:text-indigo-600 hover:bg-indigo-50",
+outline: "border-2 border-indigo-100 text-indigo-600 hover:bg-indigo-50"
+};
+
+return (
+<button onClick={onClick} disabled={disabled} className={`${baseClass} ${variants[variant]} ${className} ${disabled
+    ? 'opacity-50 cursor-not-allowed' : '' }`}>
+    {Icon &&
+    <Icon size={18} />}
+    {children}
+</button>
+);
+};
+
+const OnboardingCard = ({ step, setStep, setBrandData, brandData }) => {
+const [localData, setLocalData] = useState(brandData);
+
+const handleComplete = () => {
+setBrandData(localData);
+setStep('chat');
+};
+
+return (
+<div
+    className="w-full max-w-2xl mx-auto mt-20 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="p-8">
+        <div className="flex justify-between items-start mb-6">
+            <div>
+                <h2 className="text-2xl font-bold text-slate-900">Initialize Brand Genome</h2>
+                <p className="text-slate-500 mt-1">Upload your DNA once. We'll generate on-brand forever.</p>
+            </div>
+            <div
+                className="bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">
+                Phase 1
+            </div>
+        </div>
+
+        <div className="space-y-6">
+            {/* Logo & Colors */}
+            <div className="grid grid-cols-2 gap-4">
+                <div
+                    className="p-4 border border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center h-32 bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer group">
+                    <div
+                        className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                        <ImageIcon size={20} />
+                    </div>
+                    <span className="text-sm font-medium text-slate-600">Upload Logo (SVG)</span>
+                </div>
+                <div className="space-y-3">
+                    <label className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                        <Palette size={16} /> Primary Hex
+                    </label>
+                    <div className="flex gap-2">
+                        <input type="color" value={localData.primaryColor} onChange={(e)=> setLocalData({...localData,
+                        primaryColor: e.target.value})}
+                        className="w-10 h-10 rounded-lg cursor-pointer border-none p-0 bg-transparent"
+                        />
+                        <input type="text" value={localData.primaryColor} onChange={(e)=> setLocalData({...localData,
+                        primaryColor: e.target.value})}
+                        className="flex-1 border border-slate-200 rounded-lg px-3 font-mono text-sm uppercase"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            {/* Voice & Vibe */}
+            <div>
+                <label className="text-sm font-medium text-slate-700 flex items-center gap-2 mb-2">
+                    <Type size={16} /> Brand Voice
+                </label>
+                <div className="grid grid-cols-3 gap-3">
+                    {['Professional', 'Witty', 'Minimalist', 'Bold', 'Empathetic', 'Tech-Forward'].map(voice => (
+                    <button key={voice} onClick={()=> setLocalData({...localData, voice})}
+                        className={`py-2 px-4 rounded-lg text-sm border transition-all ${
+                        localData.voice === voice
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700 font-medium'
+                        : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                        }`}
+                        >
+                        {voice}
+                    </button>
+                    ))}
+                </div>
+            </div>
+
+            <Button onClick={handleComplete} className="w-full mt-4" icon={Sparkles}>
+                Compile Genome & Enter Studio
+            </Button>
+        </div>
+    </div>
+    <div className="bg-slate-50 px-8 py-4 border-t border-slate-100 text-xs text-slate-400 flex justify-between">
+        <span>Powered by Gemini 2.5 Flash</span>
+        <span>Secure Vector Storage Active</span>
+    </div>
+</div>
+);
+};
+
+const AIChatMessage = ({ text, isSystem = true }) => (
+<div className={`flex gap-4 ${!isSystem ? 'flex-row-reverse' : '' } animate-in fade-in slide-in-from-bottom-2`}>
+    <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${ isSystem
+        ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-200 text-slate-600' }`}>
+        {isSystem ?
+        <Sparkles size={16} /> :
+        <div className="w-2 h-2 bg-slate-600 rounded-full" />}
+    </div>
+    <div className={`max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed ${ isSystem
+        ? 'bg-white border border-slate-100 shadow-sm text-slate-700 rounded-tl-none'
+        : 'bg-indigo-600 text-white rounded-tr-none' }`}>
+        {text}
+    </div>
+</div>
+);
+
+const ProcessingStep = ({ label, status }) => (
+<div className="flex items-center gap-3 py-2">
+    <div className={`w-5 h-5 rounded-full flex items-center justify-center border ${ status==='done'
+        ? 'bg-green-500 border-green-500 text-white' : status==='active'
+        ? 'border-indigo-600 text-indigo-600 animate-pulse' : 'border-slate-200 text-slate-300' }`}>
+        {status === 'done' ?
+        <CheckCircle2 size={12} /> :
+        status === 'active' ?
+        <Loader2 size={12} className="animate-spin" /> :
+        <div className="w-1.5 h-1.5 bg-current rounded-full" />}
+    </div>
+    <span className={`text-sm ${ status==='active' ? 'text-indigo-900 font-medium' : status==='done' ? 'text-slate-500'
+        : 'text-slate-400' }`}>{label}</span>
+</div>
+);
+
+const ResultCard = ({ data, brandColor }) => {
+const [platform, setPlatform] = useState('linkedin');
+
+const getContent = () => {
+switch(platform) {
+case 'twitter': return data.twitter;
+case 'instagram': return data.instagram;
+default: return data.linkedin;
+}
+};
+
+const content = getContent();
+
+return (
+<div
+    className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-full transition-all hover:shadow-md hover:border-indigo-200 group">
+    {/* Image Area - Simulating Nano Banana Text Rendering */}
+    <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+        <img src={data.img} alt="Generated Content"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/70 to-transparent">
+            {/* Simulated Logo Overlay based on Brand Genome */}
+            <div className="flex items-center gap-2 text-white/90">
+                <div className="w-4 h-4 rounded bg-white/20 backdrop-blur-sm"></div>
+                <span className="text-xs font-medium tracking-wider uppercase">BrandFlow</span>
+            </div>
+        </div>
+    </div>
+
+    {/* Content Area */}
+    <div className="p-4 flex-1 flex flex-col">
+        <div className="flex justify-between items-center mb-3">
+            <div className="flex bg-slate-100 rounded-lg p-1">
+                <button onClick={()=> setPlatform('linkedin')}
+                    className={`p-1.5 rounded-md transition-all ${platform === 'linkedin' ? 'bg-white shadow-sm
+                    text-[#0077b5]' : 'text-slate-400 hover:text-slate-600'}`}
+                    >
+                    <Linkedin size={14} />
+                </button>
+                <button onClick={()=> setPlatform('twitter')}
+                    className={`p-1.5 rounded-md transition-all ${platform === 'twitter' ? 'bg-white shadow-sm
+                    text-black' : 'text-slate-400 hover:text-slate-600'}`}
+                    >
+                    <Twitter size={14} />
+                </button>
+                <button onClick={()=> setPlatform('instagram')}
+                    className={`p-1.5 rounded-md transition-all ${platform === 'instagram' ? 'bg-white shadow-sm
+                    text-[#E4405F]' : 'text-slate-400 hover:text-slate-600'}`}
+                    >
+                    <Instagram size={14} />
+                </button>
+            </div>
+            <span
+                className="text-[10px] uppercase tracking-wider font-medium text-slate-400 border border-slate-200 px-2 py-1 rounded">
+                {content.format}
+            </span>
+        </div>
+
+        <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap mb-4 flex-1">
+            {content.text}
+        </p>
+
+        <div className="flex gap-2 mt-auto pt-3 border-t border-slate-100">
+            <button
+                className="flex-1 py-2 text-xs font-medium text-indigo-600 bg-indigo-50 rounded hover:bg-indigo-100 transition-colors">
+                Edit Copy
+            </button>
+            <button
+                className="flex-1 py-2 text-xs font-medium text-slate-600 bg-slate-50 rounded hover:bg-slate-100 transition-colors">
+                Regenerate Image
+            </button>
+        </div>
+    </div>
+</div>
+);
+};
+
+// --- Main Application ---
+
+export default function App() {
+const [step, setStep] = useState('onboarding'); // onboarding, chat, generating, results
+const [brandData, setBrandData] = useState({ primaryColor: '#6366f1', voice: 'Minimalist' });
+const [prompt, setPrompt] = useState('');
+const [messages, setMessages] = useState([
+{ id: 1, isSystem: true, text: "Brand Genome loaded. I'm connected to your asset library and current LinkedIn trends.
+What shall we build today?" }
+]);
+const [processingStages, setProcessingStages] = useState([
+{ id: 1, label: "Scanning Brand Genome...", status: 'pending' },
+{ id: 2, label: "Analyzing LinkedIn Trends (Energy Management)...", status: 'pending' },
+{ id: 3, label: "Drafting Copy with Gemini 2.0 Flash...", status: 'pending' },
+{ id: 4, label: "Concurrent Image Gen (Nano Banana)...", status: 'pending' }
+]);
+
+const messagesEndRef = useRef(null);
+
+const scrollToBottom = () => {
+messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+};
+
+useEffect(() => {
+scrollToBottom();
+}, [messages]);
+
+const handleGenerate = async () => {
+if (!prompt.trim()) return;
+
+// 1. User Message
+setMessages(prev => [...prev, { id: Date.now(), isSystem: false, text: prompt }]);
+setPrompt('');
+setStep('generating');
+
+// 2. Simulate Agentic Workflow Stages
+const runStage = (index) => {
+setProcessingStages(prev => prev.map((s, i) => {
+if (i < index) return { ...s, status: 'done' }; if (i===index) return { ...s, status: 'active' }; return { ...s,
+    status: 'pending' }; })); }; // Simulation Loop runStage(0); await new Promise(r=> setTimeout(r, STEP_DELAY));
+    runStage(1);
+    await new Promise(r => setTimeout(r, 1500)); // Search takes longer
+    runStage(2);
+    await new Promise(r => setTimeout(r, STEP_DELAY));
+    runStage(3);
+    await new Promise(r => setTimeout(r, 2000)); // Image gen takes longest
+
+    // Finalize
+    setProcessingStages(prev => prev.map(s => ({ ...s, status: 'done' })));
+    setStep('results');
+    };
+
+    // Inject dynamic color for brand consistency prototype
+    const brandStyle = { '--brand-color': brandData.primaryColor };
+
+    return (
+    <div className="min-h-screen bg-[#FAFAFA] text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900"
+        style={brandStyle}>
+
+        {/* Header */}
+        <header
+            className="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-slate-200 z-50 h-16 flex items-center px-6 justify-between">
+            <Logo />
+            <div className="flex items-center gap-4">
+                {step !== 'onboarding' && (
+                <div
+                    className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-full text-xs font-medium text-slate-600">
+                    <div className="w-2 h-2 rounded-full bg-[var(--brand-color)]" style={{backgroundColor:
+                        brandData.primaryColor}}></div>
+                    {brandData.voice} Mode
+                </div>
+                )}
+                <Button variant="ghost" icon={Settings} className="!p-2 rounded-full" />
+                <div className="w-8 h-8 rounded-full bg-indigo-100 border border-indigo-200 overflow-hidden">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="User" />
+                </div>
+            </div>
+        </header>
+
+        {/* Main Content Area */}
+        <main className="pt-20 pb-10 px-4 md:px-8 max-w-7xl mx-auto min-h-[calc(100vh-80px)] flex flex-col">
+
+            {step === 'onboarding' && (
+            <OnboardingCard step={step} setStep={setStep} setBrandData={setBrandData} brandData={brandData} />
+            )}
+
+            {step === 'chat' && (
+            <div className="flex-1 flex flex-col justify-center max-w-3xl mx-auto w-full transition-all">
+                <div className="flex-1 overflow-y-auto mb-6 space-y-6 min-h-[400px] max-h-[60vh] pr-2 custom-scrollbar">
+                    {messages.map(m => (
+                    <AIChatMessage key={m.id} {...m} />
+                    ))}
+                    <div ref={messagesEndRef} />
+                </div>
+
+                {/* Input Area */}
+                <div
+                    className="bg-white p-2 rounded-2xl shadow-2xl shadow-indigo-100/50 border border-slate-200 relative">
+                    <textarea value={prompt} onChange={(e)=> setPrompt(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleGenerate()}
+                placeholder="Describe your campaign (e.g., 'LinkedIn posts about beetroot powder for remote workers')..."
+                className="w-full resize-none p-4 outline-none text-slate-700 placeholder:text-slate-400 bg-transparent min-h-[80px]"
+              />
+              <div className="flex justify-between items-center px-4 pb-2 pt-2 border-t border-slate-50">
+                <div className="flex gap-2">
+                   <Button variant="ghost" className="!p-2 text-xs h-8" icon={TrendingUp}>Trend Jacking</Button>
+                   <Button variant="ghost" className="!p-2 text-xs h-8" icon={ImageIcon}>Ref</Button>
+                </div>
+                <Button 
+                  onClick={handleGenerate} 
+                  disabled={!prompt.trim()}
+                  className="rounded-xl px-6"
+                  icon={Sparkles}
+                >
+                  Generate
+                </Button>
+              </div>
+            </div>
+            <p className="text-center text-xs text-slate-400 mt-4">
+              BrandFlow creates text & images concurrently. 
+            </p>
+          </div>
+        )}
+
+        {step === 'generating' && (
+          <div className="flex-1 flex flex-col items-center justify-center">
+             <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-100 max-w-md w-full">
+                <div className="flex justify-center mb-6">
+                  <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center relative">
+                    <Zap size={32} className="text-indigo-600 animate-pulse" />
+                    <div className="absolute inset-0 border-4 border-indigo-100 rounded-full border-t-indigo-600 animate-spin"></div>
+                  </div>
+                </div>
+                <h3 className="text-center font-bold text-slate-800 mb-6">Agent is working...</h3>
+                <div className="space-y-1">
+                  {processingStages.map(stage => (
+                    <ProcessingStep key={stage.id} {...stage} />
+                  ))}
+                </div>
+             </div>
+          </div>
+        )}
+
+        {step === 'results' && (
+          <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <div className="flex justify-between items-center mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900">Campaign Results</h2>
+                <p className="text-slate-500 text-sm">Generated 3 unique concepts based on "Remote Work Health"</p>
+              </div>
+              <div className="flex gap-3">
+                <Button variant="secondary" onClick={() => setStep('chat')}>
+                  Refine Chat
+                </Button>
+                <Button icon={Send}>
+                  Schedule All
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-20">
+              {MOCK_GENERATIONS.map((gen) => (
+                <ResultCard key={gen.id} data={gen} brandColor={brandData.primaryColor} />
+              ))}
+            </div>
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
+} 
